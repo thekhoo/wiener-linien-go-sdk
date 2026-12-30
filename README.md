@@ -1,0 +1,136 @@
+# wiener-linien-go-sdk
+
+A Go client for the Wiener Linien realtime monitor API. It gets live departures
+for public transport stops in Vienna.
+
+## Requirements
+
+- Go 1.27 or later
+- Network access to `www.wienerlinien.at`
+
+You do not need an API key.
+
+## Quick start
+
+From the project folder, run the example app:
+
+```bash
+go run ./examples/departures
+```
+
+It prints the next departures at Hofwiesengasse, first by DIVA number and then
+by stop ID. This is a shortened example:
+
+```
+Hofwiesengasse, all platforms (DIVA 60200539):
+56A to Maurer Hauptplatz: 22 min (scheduled 00:39, live 00:39, on time)
+60 to Rodaun: 6 min (scheduled 00:21, live 00:23, +2 min)
+
+Hofwiesengasse, direction Rodaun (stop ID 1615):
+52 to Wattmanngasse, Betriebsbhf. Speising: 8 min (scheduled 00:27, live 00:25, -2 min)
+60 to Rodaun: 38 min (scheduled 00:55, no live time)
+```
+
+The countdown follows the live time. The last value is the delay: `+` for late,
+`-` for early, or `on time`. A line says when a scheduled or live time is
+missing.
+
+## Use the client in your project
+
+```bash
+go get github.com/thekhoo/wiener-linien-go-sdk
+```
+
+This command works after the repository is public on GitHub.
+
+Then call the client. The package name is `wienerlinien`:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/thekhoo/wiener-linien-go-sdk"
+)
+
+func main() {
+	client := wienerlinien.NewClient()
+	ctx := context.Background()
+
+	// By DIVA number: all platforms of Hofwiesengasse.
+	stationResponse, err := client.GetTransitDataByDiva(ctx, "60200539")
+	if err != nil {
+		log.Fatal(err)
+	}
+	printDepartures(stationResponse)
+
+	// By stop ID: only the platform towards Rodaun.
+	platformResponse, err := client.GetTransitDataByStopID(ctx, "1615")
+	if err != nil {
+		log.Fatal(err)
+	}
+	printDepartures(platformResponse)
+}
+
+func printDepartures(monitorResponse *wienerlinien.MonitorResponse) {
+	for _, monitor := range monitorResponse.Data.Monitors {
+		for _, line := range monitor.Lines {
+			for _, departure := range line.Departures.Departure {
+				fmt.Printf("%s to %s: %d min\n",
+					line.Name, departure.Vehicle.Towards, departure.DepartureTime.Countdown)
+			}
+		}
+	}
+}
+```
+
+## Find your stop
+
+There are two kinds of number:
+
+| Number | Meaning | Method | List |
+|---|---|---|---|
+| DIVA | A whole station, such as `60200539` | `GetTransitDataByDiva` | [Stations (CSV)](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltestellen.csv) |
+| Stop ID | One platform, such as `1615` | `GetTransitDataByStopID` | [Platforms (CSV)](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltepunkte.csv) |
+
+Search the list for the name of your stop.
+
+**Tip:** [WL RBL/StopId Search](https://till.mabe.at/rbl/?line=160&station=44242)
+is a community tool that shows the stop ID and the DIVA number of a stop. The
+link shows Hofwiesengasse, direction Rodaun: stop ID `1615`, DIVA `60200539`.
+
+## Behaviour
+
+- Each request times out after 10 seconds. Cancel the `context.Context` to
+  stop it earlier.
+- A status other than 200 returns an error.
+- `TimeReal` is `nil` when the API gives no live time. `TimePlanned` is `nil`
+  when the API gives no scheduled time, for example on some U-Bahn departures.
+  Check for `nil` before you use either one.
+- The destination of a vehicle (`departure.Vehicle.Towards`) can differ from
+  the destination of its line (`line.Towards`).
+- `GetTransitDataByDivaRaw` and `GetTransitDataByStopIDRaw` return the
+  `*http.Response`. Check the status code and close the body.
+
+## Development
+
+```bash
+go test ./...   # run the tests
+go vet ./...    # check for common mistakes
+gofmt -l .      # list files that need formatting
+make run        # run the example app
+```
+
+The tests use a local fake server, so they do not call the real API.
+
+| Path | Contents |
+|---|---|
+| Root folder | The client and the response types |
+| `examples/departures` | The example app |
+
+## License
+
+[MIT](LICENSE)
