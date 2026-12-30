@@ -141,6 +141,9 @@ Each commit message must use the
 `type: description`. Each pull request title must use the same format, for
 example `feat: add a stop search`. The workflows reject other formats.
 
+Use a merge commit to merge. `release-please` then reads the title and the
+commits, so use the type of the most important commit in the title.
+
 Before version 1.0.0, the version changes like this:
 
 | Commit type | Version change | Use for |
