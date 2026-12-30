@@ -16,7 +16,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # release-please reads the commit messages to choose the next version.
       - uses: wagoid/commitlint-github-action@v6.2.1
 
   checks:

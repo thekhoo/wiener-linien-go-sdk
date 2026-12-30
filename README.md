@@ -141,8 +141,9 @@ Each commit message must use the
 `type: description`. Each pull request title must use the same format, for
 example `feat: add a stop search`. The workflows reject other formats.
 
-Use a merge commit to merge. `release-please` then reads the title and the
-commits, so use the type of the most important commit in the title.
+Use a squash merge. The pull request title becomes the commit message on
+`main`, and `release-please` reads only that. Give the title the type of the
+most important change.
 
 Before version 1.0.0, the version changes like this:
 
@@ -168,7 +169,8 @@ To use a specific version of the client, name its tag:
 go get github.com/thekhoo/wiener-linien-go-sdk@v0.1.0
 ```
 
-To release version 1.0.0, add the footer `Release-As: 1.0.0` to a commit.
+To release version 1.0.0, add the footer `Release-As: 1.0.0` to the commit
+message in the squash merge box.
 
 Before you release version 2.0.0, add `/v2` to the module path in `go.mod` and
 in all imports. Go requires this for major version 2 and higher.
