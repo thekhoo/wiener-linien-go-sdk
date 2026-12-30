@@ -132,13 +132,14 @@ The tests use a local fake server, so they do not call the real API.
 | `examples/departures` | The example app |
 
 The pull request workflow checks the commit messages, the formatting,
-`go vet` and the tests.
+`go vet` and the tests. A second workflow checks the pull request title.
 
 ## Commit messages and releases
 
 Each commit message must use the
 [Conventional Commits](https://www.conventionalcommits.org) format:
-`type: description`. The pull request workflow rejects other formats.
+`type: description`. Each pull request title must use the same format, for
+example `feat: add a stop search`. The workflows reject other formats.
 
 Before version 1.0.0, the version changes like this:
 
