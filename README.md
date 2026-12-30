@@ -131,6 +131,44 @@ The tests use a local fake server, so they do not call the real API.
 | Root folder | The client and the response types |
 | `examples/departures` | The example app |
 
+The pull request workflow checks the commit messages, the formatting,
+`go vet` and the tests.
+
+## Commit messages and releases
+
+Each commit message must use the
+[Conventional Commits](https://www.conventionalcommits.org) format:
+`type: description`. The pull request workflow rejects other formats.
+
+Before version 1.0.0, the version changes like this:
+
+| Commit type | Version change | Use for |
+|---|---|---|
+| `fix:` | Patch (0.1.0 to 0.1.1) | A bug fix that keeps the public API |
+| `feat:` | Minor (0.1.0 to 0.2.0) | A new feature that keeps existing behaviour |
+| `feat!:` or a `BREAKING CHANGE:` footer | Minor (0.1.0 to 0.2.0) | A change that breaks existing users |
+| `docs:`, `chore:`, `test:`, `ci:`, `refactor:` | None | Changes that do not affect users of the client |
+
+The release process uses these steps:
+
+1. You merge a pull request to `main`.
+2. The `release-please` workflow opens or updates a release pull request. That
+   pull request holds the next version and the changelog.
+3. You merge the release pull request.
+4. The workflow creates the Git tag (for example `v0.2.0`) and the GitHub
+   release.
+
+To use a specific version of the client, name its tag:
+
+```bash
+go get github.com/thekhoo/wiener-linien-go-sdk@v0.1.0
+```
+
+To release version 1.0.0, add the footer `Release-As: 1.0.0` to a commit.
+
+Before you release version 2.0.0, add `/v2` to the module path in `go.mod` and
+in all imports. Go requires this for major version 2 and higher.
+
 ## License
 
 [MIT](LICENSE)
