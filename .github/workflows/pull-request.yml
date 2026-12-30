@@ -1,0 +1,43 @@
+name: pull-request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commitlint:
+    name: Conventional commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # release-please reads the commit messages to choose the next version.
+      - uses: wagoid/commitlint-github-action@v6.2.1
+
+  checks:
+    name: Go checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          # The module has no dependencies, so there is no go.sum to key a cache on.
+          cache: false
+      - name: Format check
+        run: |
+          unformatted_files="$(gofmt -l .)"
+          if [[ -n "${unformatted_files}" ]]; then
+            echo "Run gofmt on these files:"
+            echo "${unformatted_files}"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -race ./...

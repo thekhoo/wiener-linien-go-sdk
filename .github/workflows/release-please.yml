@@ -1,0 +1,18 @@
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # Opens or updates a release pull request from the conventional commits on main.
+      # When you merge that pull request, this step creates the tag and the GitHub release.
+      # The settings are in release-please-config.json.
+      - uses: googleapis/release-please-action@v5.0.4
