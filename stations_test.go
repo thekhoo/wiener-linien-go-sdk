@@ -29,10 +29,11 @@ func TestGetStationsReturnsEveryStation(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	longitude, latitude := 16.2872287, 48.1701586
 	expectedFirstStation := Station{
-		DIVA: "60200539", Name: "Hofwiesengasse",
+		DIVA: "60200539", PlatformText: "Hofwiesengasse",
 		Municipality: "Wien", MunicipalityID: "49000001",
-		Position: &Coordinates{Longitude: 16.2872287, Latitude: 48.1701586},
+		Longitude: &longitude, Latitude: &latitude,
 	}
 	if len(stations) != 3 || !reflect.DeepEqual(stations[0], expectedFirstStation) {
 		t.Errorf("stations = %+v, want 3 that start with %+v", stations, expectedFirstStation)
@@ -45,22 +46,24 @@ func TestGetPlatformsKeepsPlatformsWithoutDIVA(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expectedPlatformWithoutDIVA := Platform{StopID: "26", Name: "Praterstern S U"}
+	expectedPlatformWithoutDIVA := Platform{StopID: "26", StopText: "Praterstern S U"}
 	if len(platforms) != 3 || !slices.Contains(platforms, expectedPlatformWithoutDIVA) {
 		t.Errorf("platforms = %+v, want 3 that include %+v", platforms, expectedPlatformWithoutDIVA)
 	}
 }
 
-func TestGetStationsLeavesUnknownPositionNil(t *testing.T) {
+func TestGetStationsLeavesUnknownCoordinateNil(t *testing.T) {
 	tests := []struct {
-		name      string
-		longitude string
-		latitude  string
+		name         string
+		longitude    string
+		latitude     string
+		hasLongitude bool
+		hasLatitude  bool
 	}{
-		{"both empty", "", ""},
-		{"longitude empty", "", "48.1"},
-		{"latitude empty", "16.2", ""},
-		{"both zero", "0000000000", "0000000000"},
+		{"both empty", "", "", false, false},
+		{"longitude empty", "", "48.1", false, true},
+		{"latitude empty", "16.2", "", true, false},
+		{"both zero", "0000000000", "0000000000", false, false},
 	}
 
 	for _, test := range tests {
@@ -75,8 +78,11 @@ func TestGetStationsLeavesUnknownPositionNil(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(stations) != 1 || stations[0].Position != nil {
-				t.Errorf("stations = %+v, want 1 with a nil position", stations)
+			if len(stations) != 1 ||
+				(stations[0].Longitude != nil) != test.hasLongitude ||
+				(stations[0].Latitude != nil) != test.hasLatitude {
+				t.Errorf("stations = %+v, want 1 with longitude %t and latitude %t",
+					stations, test.hasLongitude, test.hasLatitude)
 			}
 		})
 	}

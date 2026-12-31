@@ -121,9 +121,13 @@ if err != nil {
 	log.Fatal(err)
 }
 for _, station := range stations {
-	fmt.Println(station.Name, station.DIVA)
+	fmt.Println(station.PlatformText, station.DIVA)
 }
 ```
+
+The fields of `Station` and `Platform` have the names of the CSV columns. The
+station name is `Station.PlatformText`. The platform name is
+`Platform.StopText`.
 
 The search ignores case. To get the platforms of a station, call
 `GetPlatforms` and keep the platforms with its DIVA.
@@ -142,8 +146,8 @@ These counts are from 31 December 2026. The files can change.
 - A station can have no platform, one platform or many platforms. 196 of 2,009
   stations have none.
 - 534 of 5,125 platforms have no DIVA. `Platform.DIVA` is empty for them.
-- Some platforms have no name or no position. `Position` is `nil` when the
-  position is unknown. Check for `nil` before you use it.
+- Some platforms have no name or no position. `Longitude` and `Latitude` are
+  `nil` when the position is unknown. Check for `nil` before you use them.
 - A name is not unique. 22 station names belong to more than one DIVA, so a
   search returns a list.
 
