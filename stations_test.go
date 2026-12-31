@@ -3,6 +3,7 @@ package wienerlinien
 import (
 	"io"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -31,9 +32,9 @@ func TestGetStationsReturnsEveryStation(t *testing.T) {
 	expectedFirstStation := Station{
 		DIVA: "60200539", Name: "Hofwiesengasse",
 		Municipality: "Wien", MunicipalityID: "49000001",
-		Longitude: 16.2872287, Latitude: 48.1701586,
+		Position: &Coordinates{Longitude: 16.2872287, Latitude: 48.1701586},
 	}
-	if len(stations) != 3 || stations[0] != expectedFirstStation {
+	if len(stations) != 3 || !reflect.DeepEqual(stations[0], expectedFirstStation) {
 		t.Errorf("stations = %+v, want 3 that start with %+v", stations, expectedFirstStation)
 	}
 }
@@ -47,6 +48,37 @@ func TestGetPlatformsKeepsPlatformsWithoutDIVA(t *testing.T) {
 	expectedPlatformWithoutDIVA := Platform{StopID: "26", Name: "Praterstern S U"}
 	if len(platforms) != 3 || !slices.Contains(platforms, expectedPlatformWithoutDIVA) {
 		t.Errorf("platforms = %+v, want 3 that include %+v", platforms, expectedPlatformWithoutDIVA)
+	}
+}
+
+func TestGetStationsLeavesUnknownPositionNil(t *testing.T) {
+	tests := []struct {
+		name      string
+		longitude string
+		latitude  string
+	}{
+		{"both empty", "", ""},
+		{"longitude empty", "", "48.1"},
+		{"latitude empty", "16.2", ""},
+		{"both zero", "0000000000", "0000000000"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			client := newTestClient(t, func(writer http.ResponseWriter, _ *http.Request) {
+				io.WriteString(writer, "DIVA;PlatformText;Municipality;MunicipalityID;Longitude;Latitude\n"+
+					"1;A;Wien;1;"+test.longitude+";"+test.latitude+"\n")
+			})
+			client.openDataURL = client.baseURL
+
+			stations, err := client.GetStations(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(stations) != 1 || stations[0].Position != nil {
+				t.Errorf("stations = %+v, want 1 with a nil position", stations)
+			}
+		})
 	}
 }
 

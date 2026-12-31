@@ -18,6 +18,12 @@ const (
 	platformsFileName = "wienerlinien-ogd-haltepunkte.csv"
 )
 
+// Coordinates is a position on the map.
+type Coordinates struct {
+	Longitude float64
+	Latitude  float64
+}
+
 // Station is a whole station ("Haltestelle" in German).
 type Station struct {
 	// DIVA is the number that GetTransitDataByDiva takes.
@@ -25,9 +31,8 @@ type Station struct {
 	Name           string
 	Municipality   string
 	MunicipalityID string
-	// Longitude and Latitude are 0 when the position is unknown.
-	Longitude float64
-	Latitude  float64
+	// Position is nil when the position is unknown.
+	Position *Coordinates
 }
 
 // Platform is one boarding position ("Haltepunkt" in German). Name, Municipality
@@ -40,9 +45,8 @@ type Platform struct {
 	Name           string
 	Municipality   string
 	MunicipalityID string
-	// Longitude and Latitude are 0 when the position is unknown.
-	Longitude float64
-	Latitude  float64
+	// Position is nil when the position is unknown.
+	Position *Coordinates
 }
 
 // GetStations downloads and returns all stations.
@@ -55,7 +59,7 @@ func (c *Client) GetStations(ctx context.Context) ([]Station, error) {
 
 	stations := make([]Station, 0, len(rows))
 	for _, row := range rows {
-		longitude, latitude, err := parseCoordinates(row["Longitude"], row["Latitude"])
+		position, err := parsePosition(row["Longitude"], row["Latitude"])
 		if err != nil {
 			return nil, fmt.Errorf("get stations: DIVA %s: %w", row["DIVA"], err)
 		}
@@ -64,8 +68,7 @@ func (c *Client) GetStations(ctx context.Context) ([]Station, error) {
 			Name:           row["PlatformText"],
 			Municipality:   row["Municipality"],
 			MunicipalityID: row["MunicipalityID"],
-			Longitude:      longitude,
-			Latitude:       latitude,
+			Position:       position,
 		})
 	}
 	return stations, nil
@@ -94,7 +97,7 @@ func (c *Client) GetPlatforms(ctx context.Context) ([]Platform, error) {
 
 	platforms := make([]Platform, 0, len(rows))
 	for _, row := range rows {
-		longitude, latitude, err := parseCoordinates(row["Longitude"], row["Latitude"])
+		position, err := parsePosition(row["Longitude"], row["Latitude"])
 		if err != nil {
 			return nil, fmt.Errorf("get platforms: stop ID %s: %w", row["StopID"], err)
 		}
@@ -104,8 +107,7 @@ func (c *Client) GetPlatforms(ctx context.Context) ([]Platform, error) {
 			Name:           row["StopText"],
 			Municipality:   row["Municipality"],
 			MunicipalityID: row["MunicipalityID"],
-			Longitude:      longitude,
-			Latitude:       latitude,
+			Position:       position,
 		})
 	}
 	return platforms, nil
@@ -175,14 +177,24 @@ func parseSemicolonCSV(body io.Reader, requiredColumns []string) ([]map[string]s
 	return rows, nil
 }
 
-func parseCoordinates(rawLongitude, rawLatitude string) (longitude, latitude float64, err error) {
-	if longitude, err = strconv.ParseFloat(rawLongitude, 64); err != nil {
-		return 0, 0, fmt.Errorf("parse longitude: %w", err)
+// parsePosition returns nil for an empty value and for 0, 0, which the files use
+// for an unknown position.
+func parsePosition(rawLongitude, rawLatitude string) (*Coordinates, error) {
+	if rawLongitude == "" || rawLatitude == "" {
+		return nil, nil
 	}
-	if latitude, err = strconv.ParseFloat(rawLatitude, 64); err != nil {
-		return 0, 0, fmt.Errorf("parse latitude: %w", err)
+	longitude, err := strconv.ParseFloat(rawLongitude, 64)
+	if err != nil {
+		return nil, fmt.Errorf("parse longitude: %w", err)
 	}
-	return longitude, latitude, nil
+	latitude, err := strconv.ParseFloat(rawLatitude, 64)
+	if err != nil {
+		return nil, fmt.Errorf("parse latitude: %w", err)
+	}
+	if longitude == 0 && latitude == 0 {
+		return nil, nil
+	}
+	return &Coordinates{Longitude: longitude, Latitude: latitude}, nil
 }
 
 func containsIgnoringCase(text, searchText string) bool {

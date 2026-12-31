@@ -142,7 +142,8 @@ These counts are from 31 December 2026. The files can change.
 - A station can have no platform, one platform or many platforms. 196 of 2,009
   stations have none.
 - 534 of 5,125 platforms have no DIVA. `Platform.DIVA` is empty for them.
-- Some platforms have no name or no position. An unknown position is `0, 0`.
+- Some platforms have no name or no position. `Position` is `nil` when the
+  position is unknown. Check for `nil` before you use it.
 - A name is not unique. 22 station names belong to more than one DIVA, so a
   search returns a list.
 
