@@ -21,11 +21,13 @@ const (
 // Station is a whole station ("Haltestelle" in German).
 type Station struct {
 	// DIVA is the number that GetTransitDataByDiva takes.
-	DIVA           string
-	PlatformText   string // the station name
+	DIVA string
+	// PlatformText is the station name.
+	PlatformText   string
 	Municipality   string
 	MunicipalityID string
-	// Longitude and Latitude are nil when the file gives no value or 0.
+	// Longitude and Latitude are in decimal degrees. Each one is nil when the file
+	// gives no value or 0.
 	Longitude *float64
 	Latitude  *float64
 }
@@ -36,11 +38,13 @@ type Platform struct {
 	// StopID is the number that GetTransitDataByStopID takes.
 	StopID string
 	// DIVA is the station of the platform. It is empty for some platforms.
-	DIVA           string
-	StopText       string // the platform name
+	DIVA string
+	// StopText is the platform name.
+	StopText       string
 	Municipality   string
 	MunicipalityID string
-	// Longitude and Latitude are nil when the file gives no value or 0.
+	// Longitude and Latitude are in decimal degrees. Each one is nil when the file
+	// gives no value or 0.
 	Longitude *float64
 	Latitude  *float64
 }
