@@ -42,8 +42,6 @@ missing.
 go get github.com/thekhoo/wiener-linien-go-sdk
 ```
 
-This command works after the repository is public on GitHub.
-
 Then call the client. The package name is `wienerlinien`:
 
 ```go
@@ -165,6 +163,9 @@ link shows Hofwiesengasse, direction Rodaun: stop ID `1615`, DIVA `60200539`.
   Check for `nil` before you use either one.
 - The destination of a vehicle (`departure.Vehicle.Towards`) can differ from
   the destination of its line (`line.Towards`).
+- The API documentation says that a departure can have no vehicle data when the
+  vehicle matches its line. The fields of `departure.Vehicle` are then empty, so
+  use the fields of the line.
 - `GetTransitDataByDivaRaw` and `GetTransitDataByStopIDRaw` return the
   `*http.Response`. Check the status code and close the body.
 
@@ -244,7 +245,7 @@ workflow. It needs these settings:
 To use a specific version of the client, name its tag:
 
 ```bash
-go get github.com/thekhoo/wiener-linien-go-sdk@v0.1.0
+go get github.com/thekhoo/wiener-linien-go-sdk@v0.2.0
 ```
 
 To release version 1.0.0, add the footer `Release-As: 1.0.0` to the extended
