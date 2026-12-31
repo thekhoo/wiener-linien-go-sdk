@@ -9,13 +9,13 @@ import (
 type MonitorResponse struct {
 	// Data holds the departures.
 	Data MonitorData `json:"data"`
-	// Message says if the request succeeded.
+	// Message says whether the request succeeded.
 	Message Message `json:"message"`
 }
 
 // MonitorData holds the monitors of a response.
 type MonitorData struct {
-	// Monitors has one entry for each platform and group of lines.
+	// Monitors lists the monitors. One platform can have more than one.
 	Monitors []Monitor `json:"monitors"`
 }
 
@@ -93,11 +93,11 @@ type Line struct {
 	Platform string `json:"platform"`
 	// DirectionID identifies the direction.
 	DirectionID string `json:"richtungsId"`
-	// BarrierFree reports if the vehicle suits passengers with reduced mobility.
+	// BarrierFree reports whether the vehicle suits passengers with reduced mobility.
 	BarrierFree bool `json:"barrierFree"`
-	// RealtimeSupported reports if the line has live times in general.
+	// RealtimeSupported reports whether the line has live times in general.
 	RealtimeSupported bool `json:"realtimeSupported"`
-	// TrafficJam reports a traffic jam on the way to the stop.
+	// TrafficJam reports whether there is a traffic jam on the way to the stop.
 	TrafficJam bool `json:"trafficjam"`
 	// Departures are the next departures of the line.
 	Departures Departures `json:"departures"`
@@ -117,8 +117,8 @@ type Departures struct {
 type Departure struct {
 	// DepartureTime says when the vehicle departs.
 	DepartureTime DepartureTime `json:"departureTime"`
-	// Vehicle describes the vehicle. The API documentation says that the API
-	// sends it only when it differs from the line, so its fields can be empty.
+	// Vehicle describes the vehicle. The API can omit it when it matches the line.
+	// Its fields are then empty, so use the fields of the Line.
 	Vehicle Vehicle `json:"vehicle"`
 }
 
@@ -146,13 +146,13 @@ type Vehicle struct {
 	Platform string `json:"platform"`
 	// DirectionID identifies the direction.
 	DirectionID string `json:"richtungsId"`
-	// BarrierFree reports if the vehicle suits passengers with reduced mobility.
+	// BarrierFree reports whether the vehicle suits passengers with reduced mobility.
 	BarrierFree bool `json:"barrierFree"`
-	// Cooling reports if the vehicle has air conditioning.
+	// Cooling reports whether the vehicle has air conditioning.
 	Cooling bool `json:"cooling"`
-	// RealtimeSupported reports if the line has live times in general.
+	// RealtimeSupported reports whether the line has live times in general.
 	RealtimeSupported bool `json:"realtimeSupported"`
-	// TrafficJam reports a traffic jam on the way to the stop.
+	// TrafficJam reports whether there is a traffic jam on the way to the stop.
 	TrafficJam bool `json:"trafficjam"`
 	// Type is the type of vehicle, such as "ptTram".
 	Type string `json:"type"`

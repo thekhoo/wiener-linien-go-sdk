@@ -83,10 +83,7 @@ func ExampleClient_FindPlatformsByName() {
 		log.Fatal(err)
 	}
 	for _, platform := range platforms {
-		// Not every platform has a position.
-		if platform.Latitude != nil && platform.Longitude != nil {
-			fmt.Println(platform.StopID, *platform.Latitude, *platform.Longitude)
-		}
+		fmt.Println(platform.StopID, platform.StopText)
 	}
 }
 
