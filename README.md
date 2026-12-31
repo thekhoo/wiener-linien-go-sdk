@@ -146,6 +146,8 @@ Use a squash merge. The pull request title becomes the commit message on
 the type of the most important change. For a breaking change, add `!` after the
 type.
 
+External contributors: your pull request needs one approval before it can merge.
+
 Before version 1.0.0, the version changes like this:
 
 | Title type | Version change | Use for |
