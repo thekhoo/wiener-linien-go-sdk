@@ -18,7 +18,7 @@ const (
 	platformsFileName = "wienerlinien-ogd-haltepunkte.csv"
 )
 
-// Coordinates is a position on the map.
+// Coordinates is a position in decimal degrees.
 type Coordinates struct {
 	Longitude float64
 	Latitude  float64
@@ -35,7 +35,7 @@ type Station struct {
 	Position *Coordinates
 }
 
-// Platform is one boarding position ("Haltepunkt" in German). Name, Municipality
+// Platform is one boarding point ("Haltepunkt" in German). Name, Municipality
 // and MunicipalityID are empty for some platforms.
 type Platform struct {
 	// StopID is the number that GetTransitDataByStopID takes.
@@ -177,8 +177,8 @@ func parseSemicolonCSV(body io.Reader, requiredColumns []string) ([]map[string]s
 	return rows, nil
 }
 
-// parsePosition returns nil for an empty value and for 0, 0, which the files use
-// for an unknown position.
+// parsePosition returns nil when a value is empty or both are 0. The files use
+// 0, 0 for an unknown position.
 func parsePosition(rawLongitude, rawLatitude string) (*Coordinates, error) {
 	if rawLongitude == "" || rawLatitude == "" {
 		return nil, nil
