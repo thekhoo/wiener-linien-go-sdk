@@ -160,9 +160,22 @@ The release process uses these steps:
 1. You merge a pull request to `main`.
 2. The `release-please` workflow opens or updates a release pull request. That
    pull request holds the next version and the changelog.
-3. You merge the release pull request.
+3. GitHub merges the release pull request when the required checks pass.
 4. The workflow creates the Git tag (for example `v0.2.0`) and the GitHub
    release.
+
+If a check fails, the release pull request stays open. Fix the cause in another
+pull request.
+
+The release workflow is the shared
+[`github-tag-release`](https://github.com/thekhoo/github-actions-shared/blob/main/docs/github-tag-release.md)
+workflow. It needs these settings:
+
+- The release GitHub App is installed on the repository.
+- The variable `RELEASE_APP_ID` and the secret `RELEASE_APP_PRIVATE_KEY` are set.
+- **Allow auto-merge** is on.
+- A ruleset on `main` requires the three checks. Without it, the release pull
+  request can merge before the checks finish.
 
 To use a specific version of the client, name its tag:
 
