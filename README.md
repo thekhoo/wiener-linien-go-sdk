@@ -42,8 +42,6 @@ missing.
 go get github.com/thekhoo/wiener-linien-go-sdk
 ```
 
-This command works after the repository is public on GitHub.
-
 Then call the client. The package name is `wienerlinien`:
 
 ```go
@@ -165,6 +163,9 @@ link shows Hofwiesengasse, direction Rodaun: stop ID `1615`, DIVA `60200539`.
   Check for `nil` before you use either one.
 - The destination of a vehicle (`departure.Vehicle.Towards`) can differ from
   the destination of its line (`line.Towards`).
+- The API documentation says that a departure can have no vehicle data when the
+  vehicle matches its line. The fields of `departure.Vehicle` are then empty, so
+  use the fields of the line.
 - `GetTransitDataByDivaRaw` and `GetTransitDataByStopIDRaw` return the
   `*http.Response`. Check the status code and close the body.
 
@@ -222,6 +223,12 @@ The release process uses these steps:
 If a check fails, the release pull request stays open. Fix the cause in another
 pull request.
 
+After each release, the `publish-go-docs` workflow asks the Go proxy for the new
+version, so that
+[pkg.go.dev](https://pkg.go.dev/github.com/thekhoo/wiener-linien-go-sdk) can show
+its documentation. The proxy keeps each version permanently. To correct
+a released version, release a new one.
+
 The release workflow is the shared
 [`github-tag-release`](https://github.com/thekhoo/github-actions-shared/blob/main/docs/github-tag-release.md)
 workflow. It needs these settings:
@@ -238,14 +245,16 @@ workflow. It needs these settings:
 To use a specific version of the client, name its tag:
 
 ```bash
-go get github.com/thekhoo/wiener-linien-go-sdk@v0.1.0
+go get github.com/thekhoo/wiener-linien-go-sdk@v0.2.0
 ```
 
 To release version 1.0.0, add the footer `Release-As: 1.0.0` to the extended
 description when you squash and merge.
 
 Before you release version 2.0.0, add `/v2` to the module path in `go.mod` and
-in all imports. Go requires this for major version 2 and higher.
+in all imports. Also add `/v2` to `MODULE_PATH` in
+`.github/workflows/publish-go-docs.yml`. Go requires this for major version 2
+and higher.
 
 ## License
 

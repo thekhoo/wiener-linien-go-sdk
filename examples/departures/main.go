@@ -1,3 +1,5 @@
+// Departures prints the next departures at Hofwiesengasse, first for the whole
+// station and then for one platform.
 package main
 
 import (

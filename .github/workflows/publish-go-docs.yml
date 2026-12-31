@@ -1,0 +1,25 @@
+name: publish-go-docs
+
+# Ask the Go proxy for each new release, so that pkg.go.dev can show its docs.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  request-module:
+    name: Request the version from the Go proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          # The job does not check out the repository, so there is nothing to cache.
+          cache: false
+      - name: Request the released version
+        env:
+          GOPROXY: https://proxy.golang.org
+          MODULE_PATH: github.com/${{ github.repository }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: go list -m "${MODULE_PATH}@${VERSION}"
