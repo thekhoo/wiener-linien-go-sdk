@@ -5,6 +5,6 @@
 // with [Client.GetTransitDataByDiva], or for one platform with
 // [Client.GetTransitDataByStopID].
 //
-// To find these numbers, use [Client.FindStationsByName] and
-// [Client.FindPlatformsByName].
+// To find a DIVA by station name, use [Client.FindStationsByName]. To find a
+// stop ID by platform name, use [Client.FindPlatformsByName].
 package wienerlinien

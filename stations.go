@@ -30,7 +30,8 @@ type Station struct {
 	Latitude  float64
 }
 
-// Platform is one boarding position ("Haltepunkt" in German).
+// Platform is one boarding position ("Haltepunkt" in German). Name, Municipality
+// and MunicipalityID are empty for some platforms.
 type Platform struct {
 	// StopID is the number that GetTransitDataByStopID takes.
 	StopID string
@@ -71,7 +72,8 @@ func (c *Client) GetStations(ctx context.Context) ([]Station, error) {
 }
 
 // FindStationsByName returns the stations whose name contains searchText,
-// ignoring case. An empty searchText matches every station.
+// ignoring case. An empty searchText matches every station. Each call downloads
+// all stations.
 func (c *Client) FindStationsByName(ctx context.Context, searchText string) ([]Station, error) {
 	stations, err := c.GetStations(ctx)
 	if err != nil {
@@ -110,7 +112,8 @@ func (c *Client) GetPlatforms(ctx context.Context) ([]Platform, error) {
 }
 
 // FindPlatformsByName returns the platforms whose name contains searchText,
-// ignoring case. An empty searchText matches every platform.
+// ignoring case. An empty searchText matches every platform. Each call downloads
+// all platforms.
 func (c *Client) FindPlatformsByName(ctx context.Context, searchText string) ([]Platform, error) {
 	platforms, err := c.GetPlatforms(ctx)
 	if err != nil {
@@ -121,7 +124,8 @@ func (c *Client) FindPlatformsByName(ctx context.Context, searchText string) ([]
 	}), nil
 }
 
-// fetchOpenDataRows returns each row of a CSV file as a map from column name to value.
+// fetchOpenDataRows returns each row of a CSV file as a map from column name to
+// value. The maps hold only the required columns.
 func (c *Client) fetchOpenDataRows(ctx context.Context, fileName string, requiredColumns ...string) ([]map[string]string, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.openDataURL+"/"+fileName, nil)
 	if err != nil {
@@ -171,21 +175,16 @@ func parseSemicolonCSV(body io.Reader, requiredColumns []string) ([]map[string]s
 	return rows, nil
 }
 
-func containsIgnoringCase(text, searchText string) bool {
-	return strings.Contains(strings.ToLower(text), strings.ToLower(searchText))
-}
-
-// parseCoordinates reads an empty value as 0.
 func parseCoordinates(rawLongitude, rawLatitude string) (longitude, latitude float64, err error) {
-	if rawLongitude != "" {
-		if longitude, err = strconv.ParseFloat(rawLongitude, 64); err != nil {
-			return 0, 0, fmt.Errorf("parse longitude: %w", err)
-		}
+	if longitude, err = strconv.ParseFloat(rawLongitude, 64); err != nil {
+		return 0, 0, fmt.Errorf("parse longitude: %w", err)
 	}
-	if rawLatitude != "" {
-		if latitude, err = strconv.ParseFloat(rawLatitude, 64); err != nil {
-			return 0, 0, fmt.Errorf("parse latitude: %w", err)
-		}
+	if latitude, err = strconv.ParseFloat(rawLatitude, 64); err != nil {
+		return 0, 0, fmt.Errorf("parse latitude: %w", err)
 	}
 	return longitude, latitude, nil
+}
+
+func containsIgnoringCase(text, searchText string) bool {
+	return strings.Contains(strings.ToLower(text), strings.ToLower(searchText))
 }

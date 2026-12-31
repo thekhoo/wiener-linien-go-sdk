@@ -14,7 +14,8 @@ const BaseURL = "https://www.wienerlinien.at/ogd_realtime/monitor"
 
 const requestTimeout = 10 * time.Second
 
-// Client calls the Wiener Linien realtime monitor API and downloads its open data.
+// Client calls the Wiener Linien realtime monitor API and downloads the station
+// and platform lists.
 type Client struct {
 	httpClient  *http.Client
 	baseURL     string

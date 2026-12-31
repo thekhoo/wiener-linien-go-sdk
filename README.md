@@ -1,7 +1,8 @@
 # wiener-linien-go-sdk
 
 A Go client for the Wiener Linien realtime monitor API. It gets live departures
-for public transport stops in Vienna. It also finds the numbers of those stops.
+for public transport stops in Vienna. It also finds the DIVA numbers and stop IDs
+that identify those stops.
 
 ## Requirements
 

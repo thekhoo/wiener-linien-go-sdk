@@ -84,10 +84,10 @@ func TestFindByNameMatchesPartOfNameInAnyCase(t *testing.T) {
 	client := newOpenDataTestClient(t)
 
 	tests := []struct {
-		name          string
-		searchText    string
-		expectedDIVAs []string
-		expectedStops []string
+		name            string
+		searchText      string
+		expectedDIVAs   []string
+		expectedStopIDs []string
 	}{
 		{"part of a name", "WIESEN", []string{"60200539"}, []string{"1615", "1634"}},
 		{"shared name", "berggasse", []string{"60200122", "60204859"}, nil},
@@ -116,8 +116,8 @@ func TestFindByNameMatchesPartOfNameInAnyCase(t *testing.T) {
 			if !slices.Equal(divas, test.expectedDIVAs) {
 				t.Errorf("DIVAs = %v, want %v", divas, test.expectedDIVAs)
 			}
-			if !slices.Equal(stopIDs, test.expectedStops) {
-				t.Errorf("stop IDs = %v, want %v", stopIDs, test.expectedStops)
+			if !slices.Equal(stopIDs, test.expectedStopIDs) {
+				t.Errorf("stop IDs = %v, want %v", stopIDs, test.expectedStopIDs)
 			}
 		})
 	}
