@@ -23,8 +23,10 @@ type Station struct {
 	// DIVA is the number that GetTransitDataByDiva takes.
 	DIVA string
 	// PlatformText is the station name.
-	PlatformText   string
-	Municipality   string
+	PlatformText string
+	// Municipality is the name of the city or town.
+	Municipality string
+	// MunicipalityID is the number of the city or town.
 	MunicipalityID string
 	// Longitude and Latitude are in decimal degrees. Each one is nil when the file
 	// gives no value or 0.
@@ -40,8 +42,10 @@ type Platform struct {
 	// DIVA is the station of the platform. It is empty for some platforms.
 	DIVA string
 	// StopText is the platform name.
-	StopText       string
-	Municipality   string
+	StopText string
+	// Municipality is the name of the city or town.
+	Municipality string
+	// MunicipalityID is the number of the city or town.
 	MunicipalityID string
 	// Longitude and Latitude are in decimal degrees. Each one is nil when the file
 	// gives no value or 0.

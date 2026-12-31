@@ -7,38 +7,51 @@ import (
 
 // MonitorResponse is the body that the monitor endpoint returns.
 type MonitorResponse struct {
-	Data    MonitorData `json:"data"`
-	Message Message     `json:"message"`
+	// Data holds the departures.
+	Data MonitorData `json:"data"`
+	// Message says if the request succeeded.
+	Message Message `json:"message"`
 }
 
 // MonitorData holds the monitors of a response.
 type MonitorData struct {
+	// Monitors has one entry for each platform and group of lines.
 	Monitors []Monitor `json:"monitors"`
 }
 
 // Message is the API's status for the request.
 type Message struct {
-	Value       string  `json:"value"`
-	MessageCode int     `json:"messageCode"`
-	ServerTime  APITime `json:"serverTime"`
+	// Value describes the status, such as "OK".
+	Value string `json:"value"`
+	// MessageCode is the number of the status. 1 means success.
+	MessageCode int `json:"messageCode"`
+	// ServerTime is the time of the response.
+	ServerTime APITime `json:"serverTime"`
 }
 
 // Monitor holds the lines that depart from one platform of a stop.
 type Monitor struct {
+	// LocationStop is the stop that the lines depart from.
 	LocationStop LocationStop `json:"locationStop"`
-	Lines        []Line       `json:"lines"`
-	Attributes   struct{}     `json:"attributes"`
+	// Lines are the lines that depart from the stop.
+	Lines []Line `json:"lines"`
+	// Attributes is not filled by the API.
+	Attributes struct{} `json:"attributes"`
 }
 
 // LocationStop is the stop of a monitor, as a GeoJSON feature.
 type LocationStop struct {
-	Type       string         `json:"type"`
-	Geometry   Geometry       `json:"geometry"`
+	// Type is the GeoJSON type, such as "Feature".
+	Type string `json:"type"`
+	// Geometry is the position of the stop.
+	Geometry Geometry `json:"geometry"`
+	// Properties describes the stop.
 	Properties StopProperties `json:"properties"`
 }
 
 // Geometry is the position of a stop.
 type Geometry struct {
+	// Type is the GeoJSON type, always "Point".
 	Type string `json:"type"`
 	// Coordinates is longitude, then latitude.
 	Coordinates []float64 `json:"coordinates"`
@@ -46,13 +59,20 @@ type Geometry struct {
 
 // StopProperties describes a stop.
 type StopProperties struct {
-	Name           string         `json:"name"`
-	Title          string         `json:"title"`
-	Municipality   string         `json:"municipality"`
-	MunicipalityID int            `json:"municipalityId"`
-	Type           string         `json:"type"`
-	CoordinateName string         `json:"coordName"`
-	Attributes     StopAttributes `json:"attributes"`
+	// Name is the DIVA number of the station, not its name.
+	Name string `json:"name"`
+	// Title is the name of the station.
+	Title string `json:"title"`
+	// Municipality is the name of the city or town.
+	Municipality string `json:"municipality"`
+	// MunicipalityID is the number of the city or town.
+	MunicipalityID int `json:"municipalityId"`
+	// Type is the type of the location, always "stop".
+	Type string `json:"type"`
+	// CoordinateName is the coordinate system, always "WGS84".
+	CoordinateName string `json:"coordName"`
+	// Attributes holds the stop ID.
+	Attributes StopAttributes `json:"attributes"`
 }
 
 // StopAttributes holds the extra identifiers of a stop.
@@ -63,28 +83,43 @@ type StopAttributes struct {
 
 // Line is one line in one direction, with its next departures.
 type Line struct {
-	Name              string     `json:"name"`
-	Towards           string     `json:"towards"`
-	Direction         string     `json:"direction"`
-	Platform          string     `json:"platform"`
-	DirectionID       string     `json:"richtungsId"`
-	BarrierFree       bool       `json:"barrierFree"`
-	RealtimeSupported bool       `json:"realtimeSupported"`
-	TrafficJam        bool       `json:"trafficjam"`
-	Departures        Departures `json:"departures"`
-	Type              string     `json:"type"`
-	LineID            int        `json:"lineId"`
+	// Name is the name of the line, such as "13A".
+	Name string `json:"name"`
+	// Towards is the destination of the line.
+	Towards string `json:"towards"`
+	// Direction is "H" (outbound) or "R" (return).
+	Direction string `json:"direction"`
+	// Platform is the label of the platform, such as "1".
+	Platform string `json:"platform"`
+	// DirectionID identifies the direction.
+	DirectionID string `json:"richtungsId"`
+	// BarrierFree reports if the vehicle suits passengers with reduced mobility.
+	BarrierFree bool `json:"barrierFree"`
+	// RealtimeSupported reports if the line has live times in general.
+	RealtimeSupported bool `json:"realtimeSupported"`
+	// TrafficJam reports a traffic jam on the way to the stop.
+	TrafficJam bool `json:"trafficjam"`
+	// Departures are the next departures of the line.
+	Departures Departures `json:"departures"`
+	// Type is the type of vehicle, such as "ptTram".
+	Type string `json:"type"`
+	// LineID identifies the line.
+	LineID int `json:"lineId"`
 }
 
 // Departures wraps the departure array of a line.
 type Departures struct {
+	// Departure lists the departures.
 	Departure []Departure `json:"departure"`
 }
 
 // Departure is one upcoming departure.
 type Departure struct {
+	// DepartureTime says when the vehicle departs.
 	DepartureTime DepartureTime `json:"departureTime"`
-	Vehicle       Vehicle       `json:"vehicle"`
+	// Vehicle describes the vehicle. The API documentation says that the API
+	// sends it only when it differs from the line, so its fields can be empty.
+	Vehicle Vehicle `json:"vehicle"`
 }
 
 // DepartureTime says when a vehicle departs.
@@ -101,18 +136,30 @@ type DepartureTime struct {
 // Vehicle describes one departing vehicle. Its destination can differ from the
 // destination of its line.
 type Vehicle struct {
-	Name              string   `json:"name"`
-	Towards           string   `json:"towards"`
-	Direction         string   `json:"direction"`
-	Platform          string   `json:"platform"`
-	DirectionID       string   `json:"richtungsId"`
-	BarrierFree       bool     `json:"barrierFree"`
-	Cooling           bool     `json:"cooling"`
-	RealtimeSupported bool     `json:"realtimeSupported"`
-	TrafficJam        bool     `json:"trafficjam"`
-	Type              string   `json:"type"`
-	Attributes        struct{} `json:"attributes"`
-	LineID            int      `json:"linienId"`
+	// Name is the name of the line, such as "13A".
+	Name string `json:"name"`
+	// Towards is the destination of the vehicle.
+	Towards string `json:"towards"`
+	// Direction is "H" (outbound) or "R" (return).
+	Direction string `json:"direction"`
+	// Platform is the label of the platform, such as "1".
+	Platform string `json:"platform"`
+	// DirectionID identifies the direction.
+	DirectionID string `json:"richtungsId"`
+	// BarrierFree reports if the vehicle suits passengers with reduced mobility.
+	BarrierFree bool `json:"barrierFree"`
+	// Cooling reports if the vehicle has air conditioning.
+	Cooling bool `json:"cooling"`
+	// RealtimeSupported reports if the line has live times in general.
+	RealtimeSupported bool `json:"realtimeSupported"`
+	// TrafficJam reports a traffic jam on the way to the stop.
+	TrafficJam bool `json:"trafficjam"`
+	// Type is the type of vehicle, such as "ptTram".
+	Type string `json:"type"`
+	// Attributes is not decoded.
+	Attributes struct{} `json:"attributes"`
+	// LineID identifies the line.
+	LineID int `json:"linienId"`
 }
 
 // ParseMonitorResponse decodes the body of a monitor request.
