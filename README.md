@@ -219,6 +219,11 @@ The release process uses these steps:
 4. The workflow creates the Git tag (for example `v0.2.0`) and the GitHub
    release.
 
+Then the `publish-go-docs` workflow asks the Go proxy for the new version, so
+that [pkg.go.dev](https://pkg.go.dev/github.com/thekhoo/wiener-linien-go-sdk)
+can show its documentation. The proxy keeps each version permanently. To correct
+a released version, release a new one.
+
 If a check fails, the release pull request stays open. Fix the cause in another
 pull request.
 
