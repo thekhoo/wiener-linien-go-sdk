@@ -4,15 +4,18 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: write
+# The shared workflow does all its writes with the release app token.
+permissions: {}
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
-    steps:
-      # Opens or updates a release pull request from the conventional commits on main.
-      # When you merge that pull request, this step creates the tag and the GitHub release.
-      # The settings are in release-please-config.json.
-      - uses: googleapis/release-please-action@v5.0.4
+    # Opens or updates a release pull request from the conventional commits on main,
+    # and turns on auto-merge for it. GitHub merges it when the required checks pass.
+    # After that merge, the next run creates the tag and the GitHub release.
+    # The release-please settings are in release-please-config.json.
+    uses: thekhoo/github-actions-shared/.github/workflows/github-tag-release.yml@main
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      auto-merge: true
+    secrets:
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
