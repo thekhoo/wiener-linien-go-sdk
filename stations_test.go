@@ -1,0 +1,81 @@
+package wienerlinien
+
+import (
+	"io"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// newOpenDataTestClient serves the sample CSV files under their real file names.
+func newOpenDataTestClient(t *testing.T) *Client {
+	t.Helper()
+	sampleFiles := map[string]string{
+		"/wienerlinien-ogd-haltestellen.csv": "testdata/stations.csv",
+		"/wienerlinien-ogd-haltepunkte.csv":  "testdata/platforms.csv",
+	}
+	client := newTestClient(t, func(writer http.ResponseWriter, request *http.Request) {
+		http.ServeFile(writer, request, sampleFiles[request.URL.Path])
+	})
+	client.openDataURL = client.baseURL
+	return client
+}
+
+func TestGetStationsReturnsEveryStation(t *testing.T) {
+	stations, err := newOpenDataTestClient(t).GetStations(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expectedFirstStation := Station{
+		DIVA: "60200539", Name: "Hofwiesengasse",
+		Municipality: "Wien", MunicipalityID: "49000001",
+		Longitude: 16.2872287, Latitude: 48.1701586,
+	}
+	if len(stations) != 3 || stations[0] != expectedFirstStation {
+		t.Errorf("stations = %+v, want 3 that start with %+v", stations, expectedFirstStation)
+	}
+}
+
+func TestGetPlatformsKeepsPlatformsWithoutDIVA(t *testing.T) {
+	platforms, err := newOpenDataTestClient(t).GetPlatforms(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expectedPlatformWithoutDIVA := Platform{StopID: "26", Name: "Praterstern S U"}
+	if len(platforms) != 3 || !slices.Contains(platforms, expectedPlatformWithoutDIVA) {
+		t.Errorf("platforms = %+v, want 3 that include %+v", platforms, expectedPlatformWithoutDIVA)
+	}
+}
+
+func TestOpenDataRequestRejectsBadResponses(t *testing.T) {
+	tests := []struct {
+		name          string
+		status        int
+		body          string
+		expectedError string
+	}{
+		{"unexpected status", http.StatusNotFound, "", "404"},
+		{"missing column", http.StatusOK, "DIVA;Municipality\n", "PlatformText"},
+		{"bad coordinate", http.StatusOK, "DIVA;PlatformText;Municipality;MunicipalityID;Longitude;Latitude\n1;A;Wien;1;east;48\n", "east"},
+		{"empty body", http.StatusOK, "", "header"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			client := newTestClient(t, func(writer http.ResponseWriter, _ *http.Request) {
+				writer.WriteHeader(test.status)
+				io.WriteString(writer, test.body)
+			})
+			client.openDataURL = client.baseURL
+
+			_, err := client.GetStations(t.Context())
+
+			if err == nil || !strings.Contains(err.Error(), test.expectedError) {
+				t.Fatalf("error = %v, want one that names %q", err, test.expectedError)
+			}
+		})
+	}
+}

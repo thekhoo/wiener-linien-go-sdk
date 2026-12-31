@@ -14,17 +14,19 @@ const BaseURL = "https://www.wienerlinien.at/ogd_realtime/monitor"
 
 const requestTimeout = 10 * time.Second
 
-// Client calls the Wiener Linien realtime monitor API.
+// Client calls the Wiener Linien realtime monitor API and downloads its open data.
 type Client struct {
-	httpClient *http.Client
-	baseURL    string
+	httpClient  *http.Client
+	baseURL     string
+	openDataURL string
 }
 
 // NewClient returns a client whose requests time out after 10 seconds.
 func NewClient() *Client {
 	return &Client{
-		httpClient: &http.Client{Timeout: requestTimeout},
-		baseURL:    BaseURL,
+		httpClient:  &http.Client{Timeout: requestTimeout},
+		baseURL:     BaseURL,
+		openDataURL: openDataURL,
 	}
 }
 
