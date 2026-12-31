@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/thekhoo/wiener-linien-go-sdk/compare/v0.1.1...v0.2.0) (2026-12-31)
+
+
+### Features
+
+* look up DIVAs and stop IDs by station name ([#8](https://github.com/thekhoo/wiener-linien-go-sdk/issues/8)) ([37fe733](https://github.com/thekhoo/wiener-linien-go-sdk/commit/37fe733abfa5aea9d5fb844346468ad08e8ac8c5))
+
+
+### Bug Fixes
+
+* complete the Go docs and publish each release ([#9](https://github.com/thekhoo/wiener-linien-go-sdk/issues/9)) ([6f01317](https://github.com/thekhoo/wiener-linien-go-sdk/commit/6f0131751ddb6cffa15405eaa6458b6010964fa9))
+
 ## [0.1.1](https://github.com/thekhoo/wiener-linien-go-sdk/compare/v0.1.0...v0.1.1) (2026-12-31)
 
 
