@@ -1,7 +1,8 @@
 # wiener-linien-go-sdk
 
 A Go client for the Wiener Linien realtime monitor API. It gets live departures
-for public transport stops in Vienna.
+for public transport stops in Vienna. It also finds the DIVA numbers and stop IDs
+that identify those stops.
 
 ## Requirements
 
@@ -89,14 +90,66 @@ func printDepartures(monitorResponse *wienerlinien.MonitorResponse) {
 
 ## Find your stop
 
-There are two kinds of number:
+The API uses two kinds of number:
 
-| Number | Meaning | Method | List |
+| Number | German term | Meaning | Method that takes it |
 |---|---|---|---|
-| DIVA | A whole station, such as `60200539` | `GetTransitDataByDiva` | [Stations (CSV)](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltestellen.csv) |
-| Stop ID | One platform, such as `1615` | `GetTransitDataByStopID` | [Platforms (CSV)](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltepunkte.csv) |
+| DIVA | Haltestelle | A whole station, such as `60200539` | `GetTransitDataByDiva` |
+| Stop ID | Haltepunkt | One platform, such as `1615` | `GetTransitDataByStopID` |
 
-Search the list for the name of your stop.
+One station can have many platforms:
+
+```
+Hofwiesengasse            DIVA 60200539
+├── Stop ID 1615          (direction Rodaun)
+├── Stop ID 1634
+└── more stop IDs
+```
+
+### Look up numbers in your code
+
+| Method | Returns |
+|---|---|
+| `GetStations` | All stations, each with its DIVA |
+| `GetPlatforms` | All platforms, each with its stop ID and DIVA |
+| `FindStationsByName` | The stations whose name contains your text |
+| `FindPlatformsByName` | The platforms whose name contains your text |
+
+```go
+stations, err := client.FindStationsByName(ctx, "hofwiesen")
+if err != nil {
+	log.Fatal(err)
+}
+for _, station := range stations {
+	fmt.Println(station.PlatformText, station.DIVA)
+}
+```
+
+The fields of `Station` and `Platform` have the names of the CSV columns. The
+station name is `Station.PlatformText`. The platform name is
+`Platform.StopText`.
+
+The search ignores case. To get the platforms of a station, call
+`GetPlatforms` and keep the platforms with its DIVA.
+
+Each call downloads a CSV file from Wiener Linien:
+[stations](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltestellen.csv)
+or
+[platforms](https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltepunkte.csv).
+The client does not cache the files. Keep the result if you use it more than
+one time.
+
+### Gaps in the data
+
+These counts are from 31 December 2026. The files can change.
+
+- A station can have no platform, one platform or many platforms. 196 of 2,009
+  stations have none.
+- 534 of 5,125 platforms have no DIVA. `Platform.DIVA` is empty for them.
+- Some platforms have no name or no position. `Longitude` and `Latitude` are
+  `nil` when the position is unknown. Check for `nil` before you use them.
+- A name is not unique. 22 station names belong to more than one DIVA, so a
+  search returns a list.
 
 **Tip:** [WL RBL/StopId Search](https://till.mabe.at/rbl/?line=160&station=44242)
 is a community tool that shows the stop ID and the DIVA number of a stop. The
