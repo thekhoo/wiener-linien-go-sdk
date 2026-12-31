@@ -177,6 +177,8 @@ workflow. It needs these settings:
 - A ruleset on `main` requires the checks `Go checks`, `Conventional commits` and
   `Conventional pull request title`. Without it, the release pull request can
   merge before the checks finish.
+- The release GitHub App is not on the bypass list of that ruleset. With the
+  bypass, the release pull request can merge before the checks finish.
 
 To use a specific version of the client, name its tag:
 
