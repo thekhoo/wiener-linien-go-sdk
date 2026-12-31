@@ -79,3 +79,46 @@ func TestOpenDataRequestRejectsBadResponses(t *testing.T) {
 		})
 	}
 }
+
+func TestFindByNameMatchesPartOfNameInAnyCase(t *testing.T) {
+	client := newOpenDataTestClient(t)
+
+	tests := []struct {
+		name          string
+		searchText    string
+		expectedDIVAs []string
+		expectedStops []string
+	}{
+		{"part of a name", "WIESEN", []string{"60200539"}, []string{"1615", "1634"}},
+		{"shared name", "berggasse", []string{"60200122", "60204859"}, nil},
+		{"platform without station", "praterstern", nil, []string{"26"}},
+		{"no match", "Stephansplatz", nil, nil},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			stations, err := client.FindStationsByName(t.Context(), test.searchText)
+			if err != nil {
+				t.Fatal(err)
+			}
+			platforms, err := client.FindPlatformsByName(t.Context(), test.searchText)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var divas, stopIDs []string
+			for _, station := range stations {
+				divas = append(divas, station.DIVA)
+			}
+			for _, platform := range platforms {
+				stopIDs = append(stopIDs, platform.StopID)
+			}
+			if !slices.Equal(divas, test.expectedDIVAs) {
+				t.Errorf("DIVAs = %v, want %v", divas, test.expectedDIVAs)
+			}
+			if !slices.Equal(stopIDs, test.expectedStops) {
+				t.Errorf("stop IDs = %v, want %v", stopIDs, test.expectedStops)
+			}
+		})
+	}
+}

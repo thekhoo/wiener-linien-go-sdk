@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
+	"strings"
 )
 
 const openDataURL = "https://www.wienerlinien.at/ogd_realtime/doku/ogd"
@@ -68,6 +70,18 @@ func (c *Client) GetStations(ctx context.Context) ([]Station, error) {
 	return stations, nil
 }
 
+// FindStationsByName returns the stations whose name contains searchText,
+// ignoring case. An empty searchText matches every station.
+func (c *Client) FindStationsByName(ctx context.Context, searchText string) ([]Station, error) {
+	stations, err := c.GetStations(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(stations, func(station Station) bool {
+		return !containsIgnoringCase(station.Name, searchText)
+	}), nil
+}
+
 // GetPlatforms downloads and returns all platforms.
 func (c *Client) GetPlatforms(ctx context.Context) ([]Platform, error) {
 	rows, err := c.fetchOpenDataRows(ctx, platformsFileName,
@@ -93,6 +107,18 @@ func (c *Client) GetPlatforms(ctx context.Context) ([]Platform, error) {
 		})
 	}
 	return platforms, nil
+}
+
+// FindPlatformsByName returns the platforms whose name contains searchText,
+// ignoring case. An empty searchText matches every platform.
+func (c *Client) FindPlatformsByName(ctx context.Context, searchText string) ([]Platform, error) {
+	platforms, err := c.GetPlatforms(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(platforms, func(platform Platform) bool {
+		return !containsIgnoringCase(platform.Name, searchText)
+	}), nil
 }
 
 // fetchOpenDataRows returns each row of a CSV file as a map from column name to value.
@@ -143,6 +169,10 @@ func parseSemicolonCSV(body io.Reader, requiredColumns []string) ([]map[string]s
 		}
 	}
 	return rows, nil
+}
+
+func containsIgnoringCase(text, searchText string) bool {
+	return strings.Contains(strings.ToLower(text), strings.ToLower(searchText))
 }
 
 // parseCoordinates reads an empty value as 0.
